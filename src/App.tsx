@@ -1,4 +1,5 @@
 import Header from "./components/Header";
+import SqlPanel from "./components/SqlPanel";
 import UploadPanel from "./components/UploadPanel";
 
 function App() {
@@ -24,7 +25,9 @@ function App() {
           </div>
 
           {/* Right column - SQL (full height) */}
-          <div className="bg-yellow-100 min-h-0">Generated SQL</div>
+          <div className="min-h-0">
+            <SqlPanel />
+          </div>
         </div>
       </main>
     </div>
