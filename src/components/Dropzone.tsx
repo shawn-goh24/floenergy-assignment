@@ -1,13 +1,16 @@
-import { Upload } from "lucide-react";
+import { File, Upload } from "lucide-react";
 import { useCallback, useState } from "react";
 import { useDropzone, type FileRejection } from "react-dropzone";
 import { Button } from "./ui/button";
+import { formatBytes } from "@/lib/bytes";
 
 const Dropzone = () => {
+  const [file, setFile] = useState<File | undefined>(undefined);
   const [error, setError] = useState("");
 
   const onDropAccepted = useCallback((acceptedFiles: File[]) => {
     setError("");
+    setFile(acceptedFiles[0]);
   }, []);
 
   const onDropRejected = useCallback((fileRejections: FileRejection[]) => {
@@ -58,6 +61,15 @@ const Dropzone = () => {
         </div>
       </div>
       {error && <p className="text-red-400">{error}</p>}
+      {file && (
+        <div className="w-full bg-gray-100 flex gap-3 items-center p-3 rounded-lg">
+          <File className="text-primary" />
+          <div>
+            <p className="text-sm text-gray-700">{file.name}</p>
+            <p className="text-xs text-gray-500">{formatBytes(file.size)}</p>
+          </div>
+        </div>
+      )}
     </div>
   );
 };
