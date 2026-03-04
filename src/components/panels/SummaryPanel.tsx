@@ -2,7 +2,11 @@ import { BarChart, File, LineChart, TriangleAlert } from "lucide-react";
 import { Card, CardContent, CardHeader, CardTitle } from "../ui/card";
 import ResultCard from "../ResultCard";
 
-const SummaryPanel = () => {
+interface SummaryPanelProps {
+  results: object | string;
+}
+
+const SummaryPanel = ({ results }: SummaryPanelProps) => {
   const iconSize = 16;
   const iconClassName = "text-gray-500";
 
@@ -11,31 +15,44 @@ const SummaryPanel = () => {
       <CardHeader>
         <CardTitle>Summary</CardTitle>
       </CardHeader>
-      <CardContent>
-        <div className="grid lg:grid-cols-2 lg:grid-rows-2 grid-cols-1 gap-4">
-          <ResultCard
-            title="Total NMIs"
-            count={5}
-            icon={() => <LineChart size={iconSize} className={iconClassName} />}
-          />
-          <ResultCard
-            title="300 Records Processed"
-            count={50}
-            icon={() => <File size={iconSize} className={iconClassName} />}
-          />
-          <ResultCard
-            title="INSERT Statements"
-            count={50}
-            icon={() => <BarChart size={iconSize} className={iconClassName} />}
-          />
-          <ResultCard
-            title="Errors Detected"
-            count={0}
-            icon={() => (
-              <TriangleAlert size={iconSize} className={iconClassName} />
-            )}
-          />
-        </div>
+      <CardContent className="h-full">
+        {results ? (
+          <div className="grid lg:grid-cols-2 lg:grid-rows-2 grid-cols-1 gap-4">
+            <ResultCard
+              title="Total NMIs"
+              count={5}
+              icon={() => (
+                <LineChart size={iconSize} className={iconClassName} />
+              )}
+            />
+            <ResultCard
+              title="300 Records Processed"
+              count={50}
+              icon={() => <File size={iconSize} className={iconClassName} />}
+            />
+            <ResultCard
+              title="INSERT Statements"
+              count={50}
+              icon={() => (
+                <BarChart size={iconSize} className={iconClassName} />
+              )}
+            />
+            <ResultCard
+              title="Errors Detected"
+              count={0}
+              icon={() => (
+                <TriangleAlert size={iconSize} className={iconClassName} />
+              )}
+            />
+          </div>
+        ) : (
+          <div className="flex flex-col justify-center items-center h-full gap-5">
+            <BarChart size={48} className="text-gray-400" />
+            <p className="text-xs text-gray-400">
+              Upload and process a file to see summary metrics
+            </p>
+          </div>
+        )}
       </CardContent>
     </Card>
   );

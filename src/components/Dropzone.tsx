@@ -4,14 +4,21 @@ import { useDropzone, type FileRejection } from "react-dropzone";
 import { Button } from "./ui/button";
 import { formatBytes } from "@/lib/bytes";
 
-const Dropzone = () => {
-  const [file, setFile] = useState<File | undefined>(undefined);
+interface DropzoneProps {
+  file: File | undefined;
+  handleFile: (acceptedFile: File) => void;
+}
+
+const Dropzone = ({ file, handleFile }: DropzoneProps) => {
   const [error, setError] = useState("");
 
-  const onDropAccepted = useCallback((acceptedFiles: File[]) => {
-    setError("");
-    setFile(acceptedFiles[0]);
-  }, []);
+  const onDropAccepted = useCallback(
+    (acceptedFiles: File[]) => {
+      setError("");
+      handleFile(acceptedFiles[0]);
+    },
+    [handleFile],
+  );
 
   const onDropRejected = useCallback((fileRejections: FileRejection[]) => {
     console.log("onDropRejected", fileRejections);
