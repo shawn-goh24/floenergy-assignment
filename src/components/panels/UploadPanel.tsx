@@ -1,12 +1,12 @@
-import Dropzone from "./Dropzone";
-import { Button } from "./ui/button";
+import Dropzone from "../Dropzone";
+import { Button } from "../ui/button";
 import {
   Card,
   CardContent,
   CardFooter,
   CardHeader,
   CardTitle,
-} from "./ui/card";
+} from "../ui/card";
 
 const UploadPanel = () => {
   return (

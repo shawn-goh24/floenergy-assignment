@@ -1,6 +1,6 @@
 import { Copy } from "lucide-react";
-import { Button } from "./ui/button";
-import { Card, CardContent, CardHeader, CardTitle } from "./ui/card";
+import { Button } from "../ui/button";
+import { Card, CardContent, CardHeader, CardTitle } from "../ui/card";
 
 const SQL_OUTPUT = `-- Generated SQL INSERT statements for meter_readings table 
 -- Source file: docker-compose.yml 
