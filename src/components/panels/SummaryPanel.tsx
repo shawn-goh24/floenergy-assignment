@@ -3,6 +3,9 @@ import { Card, CardContent, CardHeader, CardTitle } from "../ui/card";
 import ResultCard from "../ResultCard";
 
 const SummaryPanel = () => {
+  const iconSize = 16;
+  const iconClassName = "text-gray-500";
+
   return (
     <Card className="h-full">
       <CardHeader>
@@ -13,22 +16,24 @@ const SummaryPanel = () => {
           <ResultCard
             title="Total NMIs"
             count={5}
-            icon={() => <LineChart size={16} className="text-gray-500" />}
+            icon={() => <LineChart size={iconSize} className={iconClassName} />}
           />
           <ResultCard
             title="300 Records Processed"
             count={50}
-            icon={() => <File size={16} className="text-gray-500" />}
+            icon={() => <File size={iconSize} className={iconClassName} />}
           />
           <ResultCard
             title="INSERT Statements"
             count={50}
-            icon={() => <BarChart size={16} className="text-gray-500" />}
+            icon={() => <BarChart size={iconSize} className={iconClassName} />}
           />
           <ResultCard
             title="Errors Detected"
             count={0}
-            icon={() => <TriangleAlert size={16} className="text-gray-500" />}
+            icon={() => (
+              <TriangleAlert size={iconSize} className={iconClassName} />
+            )}
           />
         </div>
       </CardContent>
