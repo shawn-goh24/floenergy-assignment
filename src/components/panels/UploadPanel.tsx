@@ -8,13 +8,35 @@ import {
   CardHeader,
   CardTitle,
 } from "../ui/card";
+import { parseNem12File } from "@/services/nem12Parser";
 
 const UploadPanel = () => {
-  const [file, setFile] = useState<File | undefined>(undefined);
+  const [files, setFiles] = useState<File[] | undefined>(undefined);
 
-  const handleFile = useCallback((acceptedFile: File) => {
-    setFile(acceptedFile);
+  const handleFiles = useCallback((acceptedFiles: File[]) => {
+    setFiles(acceptedFiles);
   }, []);
+
+  const handleProcess = useCallback(() => {
+    if (!files) return;
+
+    files.forEach((file) => {
+      const reader = new FileReader();
+      reader.onload = async () => {
+        // Parse the CSV data after the file is read
+        try {
+          const result = await parseNem12File(file);
+
+          console.log("result", result);
+        } catch (err) {
+          console.log("error", err);
+        } finally {
+          console.log("finally");
+        }
+      };
+      reader.readAsText(file); // Read file as text
+    });
+  }, [files]);
 
   return (
     <Card>
@@ -22,10 +44,15 @@ const UploadPanel = () => {
         <CardTitle>Upload File</CardTitle>
       </CardHeader>
       <CardContent>
-        <Dropzone file={file} handleFile={handleFile} />
+        <Dropzone files={files} handleFiles={handleFiles} />
       </CardContent>
       <CardFooter className="">
-        <Button className="hover:cursor-pointer w-full" disabled={!file}>
+        <Button
+          type="button"
+          className="hover:cursor-pointer w-full"
+          disabled={!files}
+          onClick={handleProcess}
+        >
           Process File
         </Button>
       </CardFooter>

@@ -1,23 +1,28 @@
 import { File, Upload } from "lucide-react";
 import { useCallback, useState } from "react";
-import { useDropzone, type FileRejection } from "react-dropzone";
+import {
+  useDropzone,
+  type DropzoneOptions,
+  type FileRejection,
+} from "react-dropzone";
 import { Button } from "./ui/button";
 import { formatBytes } from "@/lib/bytes";
 
 interface DropzoneProps {
-  file: File | undefined;
-  handleFile: (acceptedFile: File) => void;
+  files: File[] | undefined;
+  handleFiles: (acceptedFile: File[]) => void;
+  opts?: DropzoneOptions;
 }
 
-const Dropzone = ({ file, handleFile }: DropzoneProps) => {
+const Dropzone = ({ files, handleFiles, opts = {} }: DropzoneProps) => {
   const [error, setError] = useState("");
 
   const onDropAccepted = useCallback(
     (acceptedFiles: File[]) => {
       setError("");
-      handleFile(acceptedFiles[0]);
+      handleFiles(acceptedFiles);
     },
-    [handleFile],
+    [handleFiles],
   );
 
   const onDropRejected = useCallback((fileRejections: FileRejection[]) => {
@@ -35,6 +40,7 @@ const Dropzone = ({ file, handleFile }: DropzoneProps) => {
     },
     maxFiles: 1,
     multiple: false,
+    ...opts,
   });
 
   return (
@@ -68,13 +74,15 @@ const Dropzone = ({ file, handleFile }: DropzoneProps) => {
         </div>
       </div>
       {error && <p className="text-red-400">{error}</p>}
-      {file && (
+      {files && (
         <div className="w-full bg-gray-100 flex gap-3 items-center p-3 rounded-lg">
           <File className="text-primary" />
-          <div>
-            <p className="text-sm text-gray-700">{file.name}</p>
-            <p className="text-xs text-gray-500">{formatBytes(file.size)}</p>
-          </div>
+          {files.map((file) => (
+            <div key={file.name}>
+              <p className="text-sm text-gray-700">{file.name}</p>
+              <p className="text-xs text-gray-500">{formatBytes(file.size)}</p>
+            </div>
+          ))}
         </div>
       )}
     </div>
