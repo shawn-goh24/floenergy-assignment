@@ -6,13 +6,13 @@ const Header = () => {
     <div className="flex items-center justify-between h-17 px-6 bg-white">
       <div className="flex items-center gap-4">
         <div className="flex items-center w-fit gap-2">
-          <div className="w-fit p-1.5 rounded-md bg-indigo-500">
+          <div className="w-fit p-1.5 rounded-md bg-primary">
             <Database color="white" />
           </div>
           <p className="font-bold">Meter Processor</p>
         </div>
         <div className="h-7 border border-gray-300 rounded-2xl" />
-        <p className="text-gray-500 font-light">NEM12 File Processor</p>
+        <h1 className="text-sm text-muted-foreground">NEM12 File Processor</h1>
       </div>
       <Badge>Ready</Badge>
     </div>

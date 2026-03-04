@@ -1,4 +1,5 @@
 import Header from "./components/Header";
+import UploadPanel from "./components/UploadPanel";
 
 function App() {
   return (
@@ -10,10 +11,11 @@ function App() {
           {/* Left column */}
           <div className="flex flex-col gap-6 min-h-0">
             {/* Top left - Upload */}
-            <div className="bg-red-100">
-              {/**shrink-0 */}
-              Upload File
-            </div>
+            <UploadPanel />
+            {/* <div className="bg-red-100"> */}
+            {/**shrink-0 */}
+            {/* Upload File
+            </div> */}
 
             {/* Bottom left - Summary */}
             <div className="bg-green-100 flex-1 min-h-0 overflow-hidden">
