@@ -12,12 +12,10 @@ function App() {
   );
   console.log(processedData);
   const sqlOutput = useMemo(() => {
-    if (!processedData?.sqlOutputArray) return "";
+    if (!processedData?.sqlOutputArray) return [];
 
     // Since sqlOutput is an string[][], and the generated output needs to have a spacing between each 300 row from the csv
-    return processedData.sqlOutputArray
-      .map((group) => group.join("\n"))
-      .join("\n\n");
+    return processedData.sqlOutputArray.map((group) => group.join("\n"));
   }, [processedData]);
 
   const summaryResults = useMemo<SummaryResultsType>(() => {
@@ -61,7 +59,7 @@ function App() {
           </div>
 
           {/* Right column - SQL (full height) */}
-          <div className="min-h-0">
+          <div className="min-h-0 max-h-256 lg:max-h-screen">
             <SqlPanel sqlOutput={sqlOutput} />
           </div>
         </div>
