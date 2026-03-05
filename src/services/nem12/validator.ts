@@ -1,4 +1,4 @@
-import { Nem12RecordTypes, type Nem12RecordType } from "./types";
+import { Nem12RecordTypes, type Nem12RecordType } from "@/types";
 
 export function validateNem12Row(row: string[]): void {
   if (!row.length) {

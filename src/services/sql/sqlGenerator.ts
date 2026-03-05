@@ -1,8 +1,5 @@
+import type { GroupedNem12NmiDataDetails, Nem12IntervalData } from "@/types";
 import { add } from "date-fns";
-import type {
-  GroupedNem12NmiDataDetails,
-  Nem12IntervalData,
-} from "../nem12/types";
 
 export function generateSql(
   current200: GroupedNem12NmiDataDetails,

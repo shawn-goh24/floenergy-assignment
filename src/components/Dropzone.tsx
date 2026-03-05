@@ -6,7 +6,7 @@ import {
   type FileRejection,
 } from "react-dropzone";
 import { Button } from "./ui/button";
-import { formatBytes } from "@/lib/bytes";
+import { formatBytes } from "@/lib/bytesUtils";
 
 interface DropzoneProps {
   files: File[] | undefined;

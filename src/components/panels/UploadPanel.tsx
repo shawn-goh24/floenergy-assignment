@@ -8,20 +8,15 @@ import {
   CardHeader,
   CardTitle,
 } from "../ui/card";
-import { parseNem12File } from "@/services/nem12Parser";
-import type { GroupedNem12Record, Nem12Record } from "@/services/nem12/types";
+import { processNem12File } from "@/lib/processUtils";
+import type { ProcessedData } from "@/types";
 
-const UploadPanel = () => {
+interface UploadPanelProps {
+  handleProcessedData: (processedData: ProcessedData) => void;
+}
+
+const UploadPanel = ({ handleProcessedData }: UploadPanelProps) => {
   const [files, setFiles] = useState<File[] | undefined>(undefined);
-  const [processedData, setProcessedData] = useState<
-    | {
-        nem12Records: Nem12Record[];
-        groupedNem12Records: GroupedNem12Record[];
-        detectedErrors: string[];
-        sqlOutput: string[];
-      }
-    | undefined
-  >(undefined);
 
   const handleFiles = useCallback((acceptedFiles: File[]) => {
     setFiles(acceptedFiles);
@@ -35,8 +30,8 @@ const UploadPanel = () => {
       reader.onload = async () => {
         // Parse the CSV data after the file is read
         try {
-          const result = await parseNem12File(file);
-          setProcessedData(result);
+          const result = await processNem12File(file);
+          handleProcessedData(result);
         } catch (err) {
           console.log("error", err);
         } finally {
@@ -45,9 +40,7 @@ const UploadPanel = () => {
       };
       reader.readAsText(file); // Read file as text
     });
-  }, [files]);
-
-  console.log("processedData", processedData);
+  }, [files, handleProcessedData]);
 
   return (
     <Card>
