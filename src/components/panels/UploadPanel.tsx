@@ -10,6 +10,8 @@ import {
 } from "../ui/card";
 import { processNem12File } from "@/lib/processUtils";
 import type { ProcessedData } from "@/types";
+import { LoaderIcon } from "lucide-react";
+import { delay } from "@/lib/utils";
 
 interface UploadPanelProps {
   handleProcessedData: (processedData: ProcessedData) => void;
@@ -17,6 +19,7 @@ interface UploadPanelProps {
 
 const UploadPanel = ({ handleProcessedData }: UploadPanelProps) => {
   const [files, setFiles] = useState<File[] | undefined>(undefined);
+  const [isProcessing, setIsProcessing] = useState(false);
 
   const handleFiles = useCallback((acceptedFiles: File[]) => {
     setFiles(acceptedFiles);
@@ -30,11 +33,14 @@ const UploadPanel = ({ handleProcessedData }: UploadPanelProps) => {
       reader.onload = async () => {
         // Parse the CSV data after the file is read
         try {
+          setIsProcessing(true);
           const result = await processNem12File(file);
+          await delay(10000);
           handleProcessedData(result);
         } catch (err) {
           console.log("error", err);
         } finally {
+          setIsProcessing(false);
           console.log("finally");
         }
       };
@@ -54,10 +60,17 @@ const UploadPanel = ({ handleProcessedData }: UploadPanelProps) => {
         <Button
           type="button"
           className="hover:cursor-pointer w-full"
-          disabled={!files}
+          disabled={!files || isProcessing}
           onClick={handleProcess}
         >
-          Process File
+          {isProcessing ? (
+            <>
+              <LoaderIcon size={16} className="animate-spin" />
+              Processing
+            </>
+          ) : (
+            "Process File"
+          )}
         </Button>
       </CardFooter>
     </Card>
