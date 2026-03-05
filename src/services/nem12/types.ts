@@ -29,6 +29,9 @@ export interface Nem12NmiDataDetails {
   uom: string;
   intervalLength: IntervalType;
   nextScheduledReadDate: string;
+  intervalData?: Nem12IntervalData[];
+  intervalEvents?: Nem12IntervalEvent[];
+  b2bDetails?: Nem12B2BDetails[];
 }
 
 export type QualityMethodType = `${QualityFlagType}${number | undefined}`;
@@ -70,6 +73,15 @@ export type Nem12Record =
   | Nem12IntervalData
   | Nem12IntervalEvent
   | Nem12B2BDetails
+  | Nem12FooterRecord;
+
+export type GroupedNem12Record =
+  | Nem12HeaderRecord
+  | (Nem12NmiDataDetails & {
+      intervalData: Nem12IntervalData[];
+      intervalEvents: Nem12IntervalEvent[];
+      b2bDetails: Nem12B2BDetails[];
+    })
   | Nem12FooterRecord;
 
 export const Intervals = {

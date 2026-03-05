@@ -26,7 +26,6 @@ const UploadPanel = () => {
         // Parse the CSV data after the file is read
         try {
           const result = await parseNem12File(file);
-
           console.log("result", result);
         } catch (err) {
           console.log("error", err);

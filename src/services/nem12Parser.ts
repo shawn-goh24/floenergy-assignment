@@ -2,6 +2,7 @@ import Papa from "papaparse";
 import {
   Nem12RecordTypes,
   QualityFlags,
+  type GroupedNem12Record,
   type IntervalType,
   type Nem12B2BDetails,
   type Nem12FooterRecord,
@@ -14,6 +15,7 @@ import {
   type QualityMethodType,
 } from "./nem12/types";
 import { validateNem12Row } from "./nem12/validator";
+import { parseNemDateTime } from "@/lib/dateUtils";
 
 export function parseNem12Row(row: string[], interval: IntervalType | null) {
   validateNem12Row(row);
@@ -25,7 +27,7 @@ export function parseNem12Row(row: string[], interval: IntervalType | null) {
       const header: Nem12HeaderRecord = {
         type: "100",
         versionHeader: row[1],
-        dateTime: row[2],
+        dateTime: parseNemDateTime(row[2]),
         fromParticipant: row[3],
         toParticipant: row[4],
       };
@@ -43,7 +45,7 @@ export function parseNem12Row(row: string[], interval: IntervalType | null) {
         meterSerialNumber: row[6],
         uom: row[7],
         intervalLength: row[8] as IntervalType,
-        nextScheduledReadDate: row[9],
+        nextScheduledReadDate: parseNemDateTime(row[9]),
       };
       return nmiDataDetails;
     }
@@ -63,13 +65,13 @@ export function parseNem12Row(row: string[], interval: IntervalType | null) {
 
       const intervalData: Nem12IntervalData = {
         type: "300",
-        intervalDate: row[1],
+        intervalDate: parseNemDateTime(row[1]),
         intervalValues: row.slice(2, totalIntervals + 2),
         qualityMethod,
         ...reasonCode,
         reasonDescription: row[row.length - 3],
-        updateDateTime: row[row.length - 2],
-        msatsLoadDateTime: row[row.length - 1],
+        updateDateTime: parseNemDateTime(row[row.length - 2]),
+        msatsLoadDateTime: parseNemDateTime(row[row.length - 1]),
       };
 
       // todo: add validation here
@@ -94,7 +96,7 @@ export function parseNem12Row(row: string[], interval: IntervalType | null) {
         type: "500",
         transCode: row[1],
         retServiceOrder: row[2],
-        readDateTime: row[3],
+        readDateTime: parseNemDateTime(row[3]),
         indexRead: row[4],
       };
       return b2bDetails;
@@ -112,11 +114,58 @@ export function parseNem12Row(row: string[], interval: IntervalType | null) {
   }
 }
 
-export const parseNem12File = (file: File): Promise<Nem12Record[]> => {
+export function groupNem12Records(nem12Records: Nem12Record[]) {
+  const result: GroupedNem12Record[] = [];
+  let current200: GroupedNem12Record | null = null;
+
+  for (const record of nem12Records) {
+    switch (record.type) {
+      case "200":
+        current200 = {
+          ...record,
+          intervalData: [],
+          intervalEvents: [],
+          b2bDetails: [],
+        };
+        result.push(current200);
+        break;
+
+      case "300":
+        if (current200) {
+          current200.intervalData.push(record);
+        }
+        break;
+
+      case "400":
+        if (current200) {
+          current200.intervalEvents.push(record);
+        }
+        break;
+
+      case "500":
+        if (current200) {
+          current200.b2bDetails.push(record);
+        }
+        break;
+
+      default:
+        result.push(record);
+    }
+  }
+
+  return result;
+}
+
+export const parseNem12File = (
+  file: File,
+): Promise<{
+  nem12Records: GroupedNem12Record[];
+  detectedErrors: string[];
+}> => {
   return new Promise((resolve, reject) => {
     let intervals: IntervalType | null = null;
     const nem12Records: Nem12Record[] = [];
-    const detectedErrors = [];
+    const detectedErrors: string[] = [];
 
     Papa.parse<string[]>(file, {
       worker: true,
@@ -132,16 +181,22 @@ export const parseNem12File = (file: File): Promise<Nem12Record[]> => {
             intervals = null; // reset interval at the end of 200 header
           }
 
-          console.log("parsedData:", parsedData);
+          // console.log("parsedData:", parsedData);
           if (parsedData) nem12Records.push(parsedData);
         } catch (error) {
-          detectedErrors.push(error);
+          if (error instanceof Error) {
+            detectedErrors.push(error.message);
+          } else {
+            console.error("Unknown error", error);
+          }
         }
       },
       complete: function () {
-        console.log("nem12Records", nem12Records);
+        // console.log("nem12Records", nem12Records);
+        const newRecords = groupNem12Records(nem12Records);
+        console.log("newRecords", newRecords);
         resolve({
-          nem12Records,
+          nem12Records: newRecords,
           detectedErrors,
         });
       },
