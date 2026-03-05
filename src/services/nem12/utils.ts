@@ -1,5 +1,5 @@
 import { parseNemDateTime } from "@/lib/dateUtils";
-import { validateNem12Row } from "./validator";
+import { getTotalCellCountIn300, validateNem12Row } from "./validator";
 import {
   Nem12RecordTypes,
   QualityFlags,
@@ -51,10 +51,17 @@ export function parseNem12Row(row: string[], interval: IntervalType | null) {
 
     case Nem12RecordTypes[300]: {
       if (!interval) {
-        throw new Error("No valid interval");
+        throw new Error("No valid interval length or missing 200 block");
       }
 
       const totalIntervals = (24 * 60) / +interval;
+      // validate correct number of interval data
+      if (row.length !== getTotalCellCountIn300(totalIntervals)) {
+        throw new Error(
+          "Interval data count does not match interval length stated in NEM12",
+        );
+      }
+
       const qualityMethod = row[totalIntervals + 2] as QualityMethodType;
       const reasonCode =
         qualityMethod[0] === QualityFlags.V ||

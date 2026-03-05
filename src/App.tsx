@@ -3,13 +3,14 @@ import Header from "./components/Header";
 import SqlPanel from "./components/panels/SqlPanel";
 import SummaryPanel from "./components/panels/SummaryPanel";
 import UploadPanel from "./components/panels/UploadPanel";
-import type { ProcessedData } from "./types";
+import type { ProcessedData, SummaryResultsType } from "./types";
 import { Toaster } from "sonner";
 
 function App() {
   const [processedData, setProcessedData] = useState<ProcessedData | undefined>(
     undefined,
   );
+  console.log(processedData);
   const sqlOutput = useMemo(() => {
     if (!processedData?.sqlOutputArray) return "";
 
@@ -18,38 +19,23 @@ function App() {
       .map((group) => group.join("\n"))
       .join("\n\n");
   }, [processedData]);
-  const summaryResults = useMemo<
-    | {
-        totalNmis: number;
-        total300Records: number;
-        totalInserts: number;
-        totalErrors: number;
-      }
-    | undefined
-  >(() => {
+
+  const summaryResults = useMemo<SummaryResultsType>(() => {
     if (!processedData?.sqlOutputArray) return undefined;
 
-    const totalErrors = processedData.detectedErrors.length;
-    const totalInserts = processedData.sqlOutputArray.flat().length;
-    const totalNmis = processedData.groupedNem12Records.reduce((acc, curr) => {
-      if (curr.type === "200") acc++;
-      return acc;
-    }, 0);
-    const total300Records = processedData.groupedNem12Records.reduce(
-      (acc, curr) => {
-        if (curr.type === "200") {
-          acc += curr.intervalData.length;
-        }
-        return acc;
-      },
+    const nmi200Records = processedData.groupedNem12Records.filter(
+      (r) => r.type === "200",
+    );
+    const total300Records = nmi200Records.reduce(
+      (acc, r) => acc + r.intervalData.length,
       0,
     );
 
     return {
-      totalNmis,
+      totalNmis: nmi200Records.length,
       total300Records,
-      totalInserts,
-      totalErrors,
+      totalInserts: processedData.sqlOutputArray.flat().length,
+      totalErrors: processedData.detectedErrors.length,
     };
   }, [processedData]);
 

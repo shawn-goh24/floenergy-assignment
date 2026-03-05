@@ -11,7 +11,7 @@ import {
 import { processNem12File } from "@/lib/processUtils";
 import type { ProcessedData } from "@/types";
 import { LoaderIcon } from "lucide-react";
-import { delay } from "@/lib/utils";
+// import { delay } from "@/lib/utils";
 
 interface UploadPanelProps {
   handleProcessedData: (processedData: ProcessedData) => void;
@@ -25,7 +25,7 @@ const UploadPanel = ({ handleProcessedData }: UploadPanelProps) => {
     setFiles(acceptedFiles);
   }, []);
 
-  const handleProcess = useCallback(() => {
+  const handleProcessing = useCallback(() => {
     if (!files) return;
 
     files.forEach((file) => {
@@ -60,7 +60,7 @@ const UploadPanel = ({ handleProcessedData }: UploadPanelProps) => {
           type="button"
           className="hover:cursor-pointer w-full"
           disabled={!files || isProcessing}
-          onClick={handleProcess}
+          onClick={handleProcessing}
         >
           {isProcessing ? (
             <>

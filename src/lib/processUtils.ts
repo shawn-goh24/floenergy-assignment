@@ -8,12 +8,13 @@ import type {
   Nem12Record,
   ProcessedData,
 } from "@/types";
+import { checkForErrorsIn200Block } from "@/services/nem12/validator";
 
 export const processNem12File = (file: File): Promise<ProcessedData> => {
   return new Promise((resolve, reject) => {
     let intervals: IntervalType | null = null;
     const nem12Records: Nem12Record[] = [];
-    const detectedErrors: string[] = [];
+    const detectedErrors: Error[] = [];
     const groupedNem12Records: GroupedNem12Record[] = [];
     let current200: GroupedNem12NmiDataDetails | null = null;
     const sqlOutputArray: string[][] = [];
@@ -70,14 +71,19 @@ export const processNem12File = (file: File): Promise<ProcessedData> => {
             }
           }
         } catch (error) {
+          console.log(error);
           if (error instanceof Error) {
-            detectedErrors.push(error.message);
+            detectedErrors.push(error);
           } else {
             console.error("Unknown error", error);
           }
         }
       },
       complete: function () {
+        const { errors } = checkForErrorsIn200Block(groupedNem12Records);
+        if (errors) {
+          detectedErrors.push(...errors);
+        }
         resolve({
           nem12Records,
           groupedNem12Records,

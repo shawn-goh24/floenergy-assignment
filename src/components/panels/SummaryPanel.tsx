@@ -1,16 +1,10 @@
 import { BarChart, File, LineChart, TriangleAlert } from "lucide-react";
 import { Card, CardContent, CardHeader, CardTitle } from "../ui/card";
 import ResultCard from "../ResultCard";
+import type { SummaryResultsType } from "@/types";
 
 interface SummaryPanelProps {
-  results:
-    | {
-        totalNmis: number;
-        total300Records: number;
-        totalInserts: number;
-        totalErrors: number;
-      }
-    | undefined;
+  results: SummaryResultsType;
 }
 
 const SummaryPanel = ({ results }: SummaryPanelProps) => {
