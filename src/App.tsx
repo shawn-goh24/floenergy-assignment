@@ -4,6 +4,7 @@ import SqlPanel from "./components/panels/SqlPanel";
 import SummaryPanel from "./components/panels/SummaryPanel";
 import UploadPanel from "./components/panels/UploadPanel";
 import type { ProcessedData } from "./types";
+import { Toaster } from "sonner";
 
 function App() {
   const [processedData, setProcessedData] = useState<ProcessedData | undefined>(
@@ -56,8 +57,6 @@ function App() {
     setProcessedData(data);
   }, []);
 
-  console.log("processedData", processedData);
-
   return (
     <div className="flex flex-col h-screen bg-gray-100">
       <Header />
@@ -81,6 +80,7 @@ function App() {
           </div>
         </div>
       </main>
+      <Toaster />
     </div>
   );
 }

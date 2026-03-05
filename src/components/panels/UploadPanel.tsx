@@ -35,13 +35,12 @@ const UploadPanel = ({ handleProcessedData }: UploadPanelProps) => {
         try {
           setIsProcessing(true);
           const result = await processNem12File(file);
-          await delay(10000);
+          // await delay(10000);
           handleProcessedData(result);
         } catch (err) {
-          console.log("error", err);
+          console.error("error", err);
         } finally {
           setIsProcessing(false);
-          console.log("finally");
         }
       };
       reader.readAsText(file); // Read file as text

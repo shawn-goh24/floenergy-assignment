@@ -1,5 +1,4 @@
 import { Database } from "lucide-react";
-import { Badge } from "./ui/badge";
 
 const Header = () => {
   return (
@@ -14,7 +13,6 @@ const Header = () => {
         <div className="h-7 border border-gray-300 rounded-2xl" />
         <h1 className="text-sm text-muted-foreground">NEM12 File Processor</h1>
       </div>
-      <Badge>Ready</Badge>
     </div>
   );
 };
