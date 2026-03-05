@@ -16,7 +16,7 @@ export const processNem12File = (file: File): Promise<ProcessedData> => {
     const detectedErrors: string[] = [];
     const groupedNem12Records: GroupedNem12Record[] = [];
     let current200: GroupedNem12NmiDataDetails | null = null;
-    const sqlOutputArray: string[] = [];
+    const sqlOutputArray: string[][] = [];
 
     Papa.parse<string[]>(file, {
       worker: true,
@@ -46,7 +46,7 @@ export const processNem12File = (file: File): Promise<ProcessedData> => {
                 if (current200) {
                   current200.intervalData.push(parsedData);
                   const generatedSqlArray = generateSql(current200, parsedData);
-                  sqlOutputArray.push(...generatedSqlArray);
+                  sqlOutputArray.push(generatedSqlArray);
                 }
                 break;
               }

@@ -6,5 +6,5 @@ export type ProcessedData = {
   nem12Records: Nem12Record[];
   groupedNem12Records: GroupedNem12Record[];
   detectedErrors: string[];
-  sqlOutputArray: string[];
+  sqlOutputArray: string[][];
 };

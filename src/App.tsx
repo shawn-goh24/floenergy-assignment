@@ -12,7 +12,10 @@ function App() {
   const sqlOutput = useMemo(() => {
     if (!processedData?.sqlOutputArray) return "";
 
-    return processedData.sqlOutputArray.join("\n");
+    // Since sqlOutput is an string[][], and the generated output needs to have a spacing between each 300 row from the csv
+    return processedData.sqlOutputArray
+      .map((group) => group.join("\n"))
+      .join("\n\n");
   }, [processedData]);
 
   const handleProcessedData = useCallback((data: ProcessedData) => {
