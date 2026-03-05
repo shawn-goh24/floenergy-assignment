@@ -10,8 +10,8 @@ import {
 } from "../ui/card";
 import { processNem12File } from "@/lib/processUtils";
 import type { ProcessedData } from "@/types";
-import { LoaderIcon } from "lucide-react";
-// import { delay } from "@/lib/utils";
+import { File, LoaderIcon } from "lucide-react";
+import { formatBytes } from "@/lib/bytesUtils";
 
 interface UploadPanelProps {
   handleProcessedData: (processedData: ProcessedData) => void;
@@ -20,6 +20,7 @@ interface UploadPanelProps {
 const UploadPanel = ({ handleProcessedData }: UploadPanelProps) => {
   const [files, setFiles] = useState<File[] | undefined>(undefined);
   const [isProcessing, setIsProcessing] = useState(false);
+  const [error, setError] = useState("");
 
   const handleFiles = useCallback((acceptedFiles: File[]) => {
     setFiles(acceptedFiles);
@@ -35,7 +36,6 @@ const UploadPanel = ({ handleProcessedData }: UploadPanelProps) => {
         try {
           setIsProcessing(true);
           const result = await processNem12File(file);
-          // await delay(10000);
           handleProcessedData(result);
         } catch (err) {
           console.error("error", err);
@@ -47,13 +47,31 @@ const UploadPanel = ({ handleProcessedData }: UploadPanelProps) => {
     });
   }, [files, handleProcessedData]);
 
+  const updateError = useCallback((uploadError: string) => {
+    setError(uploadError);
+  }, []);
+
   return (
     <Card>
       <CardHeader>
         <CardTitle>Upload File</CardTitle>
       </CardHeader>
-      <CardContent>
-        <Dropzone files={files} handleFiles={handleFiles} />
+      <CardContent className="flex flex-col gap-2">
+        <Dropzone updateError={updateError} handleFiles={handleFiles} />
+        {error && <p className="text-red-400">{error}</p>}
+        {files && (
+          <div className="w-full bg-gray-100 flex gap-3 items-center p-3 rounded-lg">
+            <File className="text-primary" />
+            {files.map((file) => (
+              <div key={file.name}>
+                <p className="text-sm text-gray-700">{file.name}</p>
+                <p className="text-xs text-gray-500">
+                  {formatBytes(file.size)}
+                </p>
+              </div>
+            ))}
+          </div>
+        )}
       </CardContent>
       <CardFooter className="">
         <Button
