@@ -9,9 +9,19 @@ import {
   CardTitle,
 } from "../ui/card";
 import { parseNem12File } from "@/services/nem12Parser";
+import type { GroupedNem12Record, Nem12Record } from "@/services/nem12/types";
 
 const UploadPanel = () => {
   const [files, setFiles] = useState<File[] | undefined>(undefined);
+  const [processedData, setProcessedData] = useState<
+    | {
+        nem12Records: Nem12Record[];
+        groupedNem12Records: GroupedNem12Record[];
+        detectedErrors: string[];
+        sqlOutput: string[];
+      }
+    | undefined
+  >(undefined);
 
   const handleFiles = useCallback((acceptedFiles: File[]) => {
     setFiles(acceptedFiles);
@@ -26,7 +36,7 @@ const UploadPanel = () => {
         // Parse the CSV data after the file is read
         try {
           const result = await parseNem12File(file);
-          console.log("result", result);
+          setProcessedData(result);
         } catch (err) {
           console.log("error", err);
         } finally {
@@ -36,6 +46,8 @@ const UploadPanel = () => {
       reader.readAsText(file); // Read file as text
     });
   }, [files]);
+
+  console.log("processedData", processedData);
 
   return (
     <Card>

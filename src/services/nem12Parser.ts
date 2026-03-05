@@ -2,6 +2,7 @@ import Papa from "papaparse";
 import {
   Nem12RecordTypes,
   QualityFlags,
+  type GroupedNem12NmiDataDetails,
   type GroupedNem12Record,
   type IntervalType,
   type Nem12B2BDetails,
@@ -16,6 +17,7 @@ import {
 } from "./nem12/types";
 import { validateNem12Row } from "./nem12/validator";
 import { parseNemDateTime } from "@/lib/dateUtils";
+import { generateSql } from "./sql/sqlGenerator";
 
 export function parseNem12Row(row: string[], interval: IntervalType | null) {
   validateNem12Row(row);
@@ -159,13 +161,18 @@ export function groupNem12Records(nem12Records: Nem12Record[]) {
 export const parseNem12File = (
   file: File,
 ): Promise<{
-  nem12Records: GroupedNem12Record[];
+  nem12Records: Nem12Record[];
+  groupedNem12Records: GroupedNem12Record[];
   detectedErrors: string[];
+  sqlOutput: string[];
 }> => {
   return new Promise((resolve, reject) => {
     let intervals: IntervalType | null = null;
     const nem12Records: Nem12Record[] = [];
     const detectedErrors: string[] = [];
+    const groupedNem12Records: GroupedNem12Record[] = [];
+    let current200: GroupedNem12NmiDataDetails | null = null;
+    const sqlOutput: string[] = [];
 
     Papa.parse<string[]>(file, {
       worker: true,
@@ -175,14 +182,49 @@ export const parseNem12File = (
       step: function (results) {
         try {
           const parsedData = parseNem12Row(results.data, intervals);
-          if (parsedData?.type === Nem12RecordTypes[200]) {
-            intervals = parsedData.intervalLength; // reset interval at the start of 200 header
-          } else if (parsedData?.type === Nem12RecordTypes[500]) {
-            intervals = null; // reset interval at the end of 200 header
-          }
 
-          // console.log("parsedData:", parsedData);
-          if (parsedData) nem12Records.push(parsedData);
+          if (parsedData) {
+            nem12Records.push(parsedData);
+
+            switch (parsedData.type) {
+              case "200":
+                current200 = {
+                  ...parsedData,
+                  intervalData: [],
+                  intervalEvents: [],
+                  b2bDetails: [],
+                };
+                groupedNem12Records.push(current200);
+                intervals = parsedData.intervalLength;
+                break;
+
+              case "300": {
+                if (current200) {
+                  current200.intervalData.push(parsedData);
+                  const generatedSqlArray = generateSql(current200, parsedData);
+                  sqlOutput.push(...generatedSqlArray);
+                }
+                break;
+              }
+
+              case "400":
+                if (current200) {
+                  current200.intervalEvents.push(parsedData);
+                }
+                break;
+
+              case "500":
+                if (current200) {
+                  current200.b2bDetails.push(parsedData);
+                  intervals = null;
+                }
+                break;
+
+              default:
+                groupedNem12Records.push(parsedData);
+                intervals = null;
+            }
+          }
         } catch (error) {
           if (error instanceof Error) {
             detectedErrors.push(error.message);
@@ -192,12 +234,11 @@ export const parseNem12File = (
         }
       },
       complete: function () {
-        // console.log("nem12Records", nem12Records);
-        const newRecords = groupNem12Records(nem12Records);
-        console.log("newRecords", newRecords);
         resolve({
-          nem12Records: newRecords,
+          nem12Records,
+          groupedNem12Records,
           detectedErrors,
+          sqlOutput,
         });
       },
       error: reject,

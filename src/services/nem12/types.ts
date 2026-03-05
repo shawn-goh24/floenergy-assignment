@@ -75,13 +75,14 @@ export type Nem12Record =
   | Nem12B2BDetails
   | Nem12FooterRecord;
 
+export type GroupedNem12NmiDataDetails = Nem12NmiDataDetails & {
+  intervalData: Nem12IntervalData[];
+  intervalEvents: Nem12IntervalEvent[];
+  b2bDetails: Nem12B2BDetails[];
+};
 export type GroupedNem12Record =
   | Nem12HeaderRecord
-  | (Nem12NmiDataDetails & {
-      intervalData: Nem12IntervalData[];
-      intervalEvents: Nem12IntervalEvent[];
-      b2bDetails: Nem12B2BDetails[];
-    })
+  | GroupedNem12NmiDataDetails
   | Nem12FooterRecord;
 
 export const Intervals = {
