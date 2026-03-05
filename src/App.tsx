@@ -17,6 +17,40 @@ function App() {
       .map((group) => group.join("\n"))
       .join("\n\n");
   }, [processedData]);
+  const summaryResults = useMemo<
+    | {
+        totalNmis: number;
+        total300Records: number;
+        totalInserts: number;
+        totalErrors: number;
+      }
+    | undefined
+  >(() => {
+    if (!processedData?.sqlOutputArray) return undefined;
+
+    const totalErrors = processedData.detectedErrors.length;
+    const totalInserts = processedData.sqlOutputArray.flat().length;
+    const totalNmis = processedData.groupedNem12Records.reduce((acc, curr) => {
+      if (curr.type === "200") acc++;
+      return acc;
+    }, 0);
+    const total300Records = processedData.groupedNem12Records.reduce(
+      (acc, curr) => {
+        if (curr.type === "200") {
+          acc += curr.intervalData.length;
+        }
+        return acc;
+      },
+      0,
+    );
+
+    return {
+      totalNmis,
+      total300Records,
+      totalInserts,
+      totalErrors,
+    };
+  }, [processedData]);
 
   const handleProcessedData = useCallback((data: ProcessedData) => {
     setProcessedData(data);
@@ -37,7 +71,7 @@ function App() {
 
             {/* Bottom left - Summary */}
             <div className="flex-1 min-h-0 overflow-hidden">
-              <SummaryPanel results={""} />
+              <SummaryPanel results={summaryResults} />
             </div>
           </div>
 

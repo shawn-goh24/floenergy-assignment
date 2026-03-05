@@ -3,7 +3,14 @@ import { Card, CardContent, CardHeader, CardTitle } from "../ui/card";
 import ResultCard from "../ResultCard";
 
 interface SummaryPanelProps {
-  results: object | string;
+  results:
+    | {
+        totalNmis: number;
+        total300Records: number;
+        totalInserts: number;
+        totalErrors: number;
+      }
+    | undefined;
 }
 
 const SummaryPanel = ({ results }: SummaryPanelProps) => {
@@ -20,26 +27,26 @@ const SummaryPanel = ({ results }: SummaryPanelProps) => {
           <div className="grid lg:grid-cols-2 lg:grid-rows-2 grid-cols-1 gap-4">
             <ResultCard
               title="Total NMIs"
-              count={5}
+              count={results.totalNmis}
               icon={() => (
                 <LineChart size={iconSize} className={iconClassName} />
               )}
             />
             <ResultCard
               title="300 Records Processed"
-              count={50}
+              count={results.total300Records}
               icon={() => <File size={iconSize} className={iconClassName} />}
             />
             <ResultCard
               title="INSERT Statements"
-              count={50}
+              count={results.totalInserts}
               icon={() => (
                 <BarChart size={iconSize} className={iconClassName} />
               )}
             />
             <ResultCard
               title="Errors Detected"
-              count={0}
+              count={results.totalErrors}
               icon={() => (
                 <TriangleAlert size={iconSize} className={iconClassName} />
               )}
