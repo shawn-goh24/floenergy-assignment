@@ -61,7 +61,10 @@ const UploadPanel = ({ handleProcessedData }: UploadPanelProps) => {
         <Dropzone updateError={updateError} handleFiles={handleFiles} />
         {error && <p className="text-red-400">{error}</p>}
         {files && (
-          <div className="w-full bg-gray-100 flex gap-3 items-center p-3 rounded-lg">
+          <div
+            className="w-full bg-gray-100 flex gap-3 items-center p-3 rounded-lg"
+            data-testid="file-uploaded"
+          >
             <File className="text-primary" />
             {files.map((file) => (
               <div key={file.name}>

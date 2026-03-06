@@ -56,7 +56,7 @@ const Dropzone = ({ updateError, handleFiles, opts = {} }: DropzoneProps) => {
             : "border-gray-300 bg-gray-50"
         }`}
     >
-      <input {...getInputProps()} />
+      <input {...getInputProps()} data-testid="upload-file-button" />
       <Upload className={`mx-auto mb-4`} size={40} />
       <div className="flex flex-col items-center gap-2">
         <p className="text-sm text-center">

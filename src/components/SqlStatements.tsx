@@ -22,6 +22,7 @@ const SqlStatements = ({ sqlOutput }: SqlStatementsProps) => {
     <div
       ref={sqlOutputRef}
       className="bg-muted/30 rounded-lg p-4 border border-border flex-1 overflow-auto"
+      data-testid="sql-statements"
     >
       <div
         className="relative"
