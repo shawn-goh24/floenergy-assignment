@@ -1,10 +1,12 @@
 import { useCallback, useMemo, useState } from "react";
-import Header from "./components/Header";
-import SqlPanel from "./components/panels/SqlPanel";
-import SummaryPanel from "./components/panels/SummaryPanel";
-import UploadPanel from "./components/panels/UploadPanel";
-import type { ProcessedData, SummaryResultsType } from "./types";
 import { Toaster } from "sonner";
+
+import Header from "@/components/Header";
+import SqlPanel from "@/components/panels/SqlPanel";
+import SummaryPanel from "@/components/panels/SummaryPanel";
+import UploadPanel from "@/components/panels/UploadPanel";
+
+import type { ProcessedData, SummaryResultsType } from "./types";
 
 function App() {
   const [processedData, setProcessedData] = useState<ProcessedData | undefined>(

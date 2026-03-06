@@ -1,17 +1,18 @@
 import { useCallback, useState } from "react";
-import Dropzone from "../Dropzone";
-import { Button } from "../ui/button";
+import { File, LoaderIcon } from "lucide-react";
+
+import Dropzone from "@/components/Dropzone";
+import { Button } from "@/components/ui/button";
 import {
   Card,
   CardContent,
   CardFooter,
   CardHeader,
   CardTitle,
-} from "../ui/card";
-import { processNem12File } from "@/lib/processUtils";
-import type { ProcessedData } from "@/types";
-import { File, LoaderIcon } from "lucide-react";
+} from "@/components/ui/card";
+import { processNem12File } from "@/services/processing";
 import { formatBytes } from "@/lib/bytesUtils";
+import type { ProcessedData } from "@/types";
 
 interface UploadPanelProps {
   handleProcessedData: (processedData: ProcessedData) => void;

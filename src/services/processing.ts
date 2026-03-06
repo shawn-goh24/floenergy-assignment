@@ -1,6 +1,6 @@
 import Papa from "papaparse";
-import { generateSql } from "../services/sql/sqlGenerator";
-import { parseNem12Row } from "../services/nem12/utils";
+import { generateSql } from "./sql/sqlGenerator";
+
 import type {
   GroupedNem12NmiDataDetails,
   GroupedNem12Record,
@@ -8,7 +8,8 @@ import type {
   Nem12Record,
   ProcessedData,
 } from "@/types";
-import { checkForErrorsIn200Block } from "@/services/nem12/validator";
+import { parseNem12Row } from "@/services/nem12/parsers/parseNem12Row";
+import { checkForErrorsIn200Block } from "@/services/nem12/validators/validate200Block";
 
 export const processNem12File = (file: File): Promise<ProcessedData> => {
   return new Promise((resolve, reject) => {

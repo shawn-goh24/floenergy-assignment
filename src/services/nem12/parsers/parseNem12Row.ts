@@ -1,9 +1,6 @@
-import { parseNemDateTime } from "@/lib/dateUtils";
-import { getTotalCellCountIn300, validateNem12Row } from "./validator";
 import {
   Nem12RecordTypes,
   QualityFlags,
-  type GroupedNem12Record,
   type IntervalType,
   type Nem12B2BDetails,
   type Nem12FooterRecord,
@@ -11,10 +8,12 @@ import {
   type Nem12IntervalData,
   type Nem12IntervalEvent,
   type Nem12NmiDataDetails,
-  type Nem12Record,
   type Nem12RecordType,
   type QualityMethodType,
 } from "@/types";
+import { parseNemDateTime } from "./parseNemDateTime";
+import { getTotalCellCountIn300 } from "../validators/validate300Block";
+import { validateNem12Row } from "../validators/validateNem12Row";
 
 export function parseNem12Row(row: string[], interval: IntervalType | null) {
   validateNem12Row(row);
@@ -118,46 +117,4 @@ export function parseNem12Row(row: string[], interval: IntervalType | null) {
     default:
       return null;
   }
-}
-
-export function groupNem12Records(nem12Records: Nem12Record[]) {
-  const result: GroupedNem12Record[] = [];
-  let current200: GroupedNem12Record | null = null;
-
-  for (const record of nem12Records) {
-    switch (record.type) {
-      case "200":
-        current200 = {
-          ...record,
-          intervalData: [],
-          intervalEvents: [],
-          b2bDetails: [],
-        };
-        result.push(current200);
-        break;
-
-      case "300":
-        if (current200) {
-          current200.intervalData.push(record);
-        }
-        break;
-
-      case "400":
-        if (current200) {
-          current200.intervalEvents.push(record);
-        }
-        break;
-
-      case "500":
-        if (current200) {
-          current200.b2bDetails.push(record);
-        }
-        break;
-
-      default:
-        result.push(record);
-    }
-  }
-
-  return result;
 }

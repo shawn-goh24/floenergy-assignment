@@ -5,7 +5,7 @@ import {
   type DropzoneOptions,
   type FileRejection,
 } from "react-dropzone";
-import { Button } from "./ui/button";
+import { Button } from "@/components/ui/button";
 
 interface DropzoneProps {
   updateError: (uploadError: string) => void;

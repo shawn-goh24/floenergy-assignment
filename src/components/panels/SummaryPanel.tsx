@@ -1,6 +1,8 @@
 import { BarChart, File, LineChart, TriangleAlert } from "lucide-react";
-import { Card, CardContent, CardHeader, CardTitle } from "../ui/card";
-import ResultCard from "../ResultCard";
+
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import ResultCard from "@/components/ResultCard";
+
 import type { SummaryResultsType } from "@/types";
 
 interface SummaryPanelProps {
