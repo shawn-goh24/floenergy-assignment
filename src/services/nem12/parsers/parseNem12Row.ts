@@ -70,7 +70,7 @@ export function parseNem12Row(row: string[], interval: IntervalType | null) {
  * @returns An object containing values from the row mapped to their
  * corresponding field names.
  */
-function mapRow<T>(row: string[], mapping: Record<string, number>) {
+export function mapRow<T>(row: string[], mapping: Record<string, number>) {
   const result: Record<string, unknown> = {};
 
   for (const key in mapping) {
