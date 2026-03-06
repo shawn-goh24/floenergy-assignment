@@ -87,7 +87,7 @@ export type GroupedNem12Record =
 
 export const Intervals = {
   5: "5",
-  10: "10",
+  15: "15",
   30: "30",
 } as const;
 export type IntervalType = ValueOf<typeof Intervals>;
