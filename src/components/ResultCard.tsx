@@ -3,19 +3,25 @@ import { Card, CardContent } from "@/components/ui/card";
 
 interface ResultCardProps {
   title: string;
-  count: number;
   icon: () => ReactNode;
+  cardClassnameOverride?: string;
+  children: ReactNode;
 }
 
-const ResultCard = ({ title, count, icon }: ResultCardProps) => {
+const ResultCard = ({
+  title,
+  icon,
+  cardClassnameOverride = "",
+  children,
+}: ResultCardProps) => {
   return (
-    <Card className="bg-secondary/30">
+    <Card className={`bg-secondary/30 ${cardClassnameOverride}`}>
       <CardContent className="flex flex-col gap-2">
         <div className="flex justify-between">
           <p className="text-xs text-gray-500">{title}</p>
           {icon()}
         </div>
-        <p className="text-2xl font-semibold">{count}</p>
+        {children}
       </CardContent>
     </Card>
   );
