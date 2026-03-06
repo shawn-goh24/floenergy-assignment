@@ -5,30 +5,25 @@ export function generateSql(
   current200: GroupedNem12NmiDataDetails,
   data: Nem12IntervalData,
 ): string[] {
-  const nmi = current200.nmi;
-  const interval = +current200.intervalLength;
-  const initialDatatime = add(new Date(data.intervalDate), {
-    minutes: interval,
+  const { nmi, intervalLength } = current200;
+  const intervalMinutes = +intervalLength;
+
+  let currentTimestamp = add(new Date(data.intervalDate), {
+    minutes: intervalMinutes,
   });
+  const sqlStatements: string[] = [];
 
-  const result = data.intervalValues.reduce(
-    (acc: { datetime: Date; sqls: string[] }, curr) => {
-      acc.sqls.push(
-        `INSERT INTO meter_readings (nmi, timestamp, value, quality_flag) VALUES ('${nmi}', '${acc.datetime.toISOString()}', ${curr});`,
-      );
+  for (const value of data.intervalValues) {
+    sqlStatements.push(buildInsertStatement(nmi, currentTimestamp, value));
 
-      return {
-        datetime: add(acc.datetime, {
-          minutes: interval,
-        }),
-        sqls: acc.sqls,
-      };
-    },
-    {
-      datetime: initialDatatime,
-      sqls: [],
-    },
-  );
+    currentTimestamp = add(currentTimestamp, {
+      minutes: intervalMinutes,
+    });
+  }
 
-  return result.sqls;
+  return sqlStatements;
+}
+
+function buildInsertStatement(nmi: string, datetime: Date, value: string) {
+  return `INSERT INTO meter_readings (nmi, timestamp, value, quality_flag) VALUES ('${nmi}', '${datetime.toISOString()}', ${value});`;
 }

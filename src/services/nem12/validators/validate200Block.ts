@@ -1,6 +1,7 @@
 import type { GroupedNem12Record } from "@/types";
 
 // To check for missing 300 block inside 200 block
+// todo: might not be needed
 export function checkForErrorsIn200Block(records: GroupedNem12Record[]) {
   const errors: Error[] = [];
   records.forEach((record) => {
