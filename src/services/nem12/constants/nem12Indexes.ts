@@ -34,6 +34,18 @@ export const NEM12_200_INDEX = {
   nextScheduledReadDate: 9,
 } as const;
 
+export const NEM12_300_INDEX_START = {
+  type: 0,
+  intervalDate: 1,
+} as const;
+export const NEM12_300_INDEX_END = {
+  qualityMethod: -5,
+  reasonCode: -4,
+  reasonDescription: -3,
+  updateDateTime: -2,
+  msatsLoadDateTime: -1,
+} as const;
+
 export const NEM12_400_INDEX = {
   type: 0,
   startInterval: 1,

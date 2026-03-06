@@ -1,6 +1,5 @@
 import {
   Nem12RecordTypes,
-  QualityFlags,
   type IntervalType,
   type Nem12B2BDetails,
   type Nem12FooterRecord,
@@ -17,6 +16,8 @@ import { validateNem12Row } from "../validators/validateNem12Row";
 import {
   NEM12_100_INDEX,
   NEM12_200_INDEX,
+  NEM12_300_INDEX_END,
+  NEM12_300_INDEX_START,
   NEM12_400_INDEX,
   NEM12_500_INDEX,
   NEM12_900_INDEX,
@@ -107,28 +108,34 @@ function parse300(
   const intervalMinutes = Number(interval);
   const totalIntervals = (24 * 60) / intervalMinutes;
 
-  // validate correct number of interval data
-  const qualityMethod = row[totalIntervals + 2] as QualityMethodType;
-  const hasReasonCode =
-    qualityMethod[0] !== QualityFlags.V &&
-    totalIntervals + 3 === row.length - 4;
-
   // Validation to check for total field length in 300 block
-  if (row.length !== getTotalCellCountIn300(totalIntervals, hasReasonCode)) {
+  if (row.length !== getTotalCellCountIn300(totalIntervals)) {
     throw new Error(
       "Interval data count does not match interval length stated in NEM12",
     );
   }
 
+  const baseIntervalData = mapRow<Nem12IntervalData>(
+    row,
+    NEM12_300_INDEX_START,
+  );
+  baseIntervalData.intervalDate = parseNemDateTime(
+    baseIntervalData.intervalDate,
+  );
   const intervalData: Nem12IntervalData = {
-    type: "300",
-    intervalDate: parseNemDateTime(row[1]),
+    ...baseIntervalData,
     intervalValues: row.slice(2, totalIntervals + 2),
-    qualityMethod,
-    ...(hasReasonCode ? { reasonCode: row[totalIntervals + 3] } : {}),
-    reasonDescription: row[row.length - 3],
-    updateDateTime: parseNemDateTime(row[row.length - 2]),
-    msatsLoadDateTime: parseNemDateTime(row[row.length - 1]),
+    qualityMethod: row[
+      row.length + NEM12_300_INDEX_END.qualityMethod
+    ] as QualityMethodType,
+    reasonCode: row[row.length + NEM12_300_INDEX_END.reasonCode],
+    reasonDescription: row[row.length + NEM12_300_INDEX_END.reasonDescription],
+    updateDateTime: parseNemDateTime(
+      row[row.length + NEM12_300_INDEX_END.updateDateTime],
+    ),
+    msatsLoadDateTime: parseNemDateTime(
+      row[row.length + NEM12_300_INDEX_END.msatsLoadDateTime],
+    ),
   };
 
   return intervalData;

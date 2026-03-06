@@ -1,5 +1,5 @@
 // this value is based on https://www.aemo.com.au/-/media/files/electricity/nem/retail_and_metering/market_settlement_and_transfer_solutions/2022/mdff-specification-nem12-nem13-v25.pdf?la=en
-const MANDATORY_CELL_VALUES_IN_300 = 6;
+const MANDATORY_CELL_VALUES_IN_300 = 7;
 
 /**
  * Calculates the total number of cells in a 300 block by combining the interval
@@ -13,11 +13,6 @@ const MANDATORY_CELL_VALUES_IN_300 = 6;
  * @param hasReasonCode - Whether the 300 block includes a reason code cell
  * @returns The total cell count for the 300 block
  */
-export function getTotalCellCountIn300(
-  totalIntervals: number,
-  hasReasonCode: boolean,
-) {
-  return (
-    totalIntervals + MANDATORY_CELL_VALUES_IN_300 + (hasReasonCode ? 1 : 0)
-  );
+export function getTotalCellCountIn300(totalIntervals: number) {
+  return totalIntervals + MANDATORY_CELL_VALUES_IN_300;
 }
