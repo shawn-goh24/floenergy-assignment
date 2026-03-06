@@ -14,6 +14,13 @@ import {
 import { parseNemDateTime } from "./parseNemDateTime";
 import { getTotalCellCountIn300 } from "../validators/validate300Block";
 import { validateNem12Row } from "../validators/validateNem12Row";
+import {
+  NEM12_100_INDEX,
+  NEM12_200_INDEX,
+  NEM12_400_INDEX,
+  NEM12_500_INDEX,
+  NEM12_900_INDEX,
+} from "../constants/nem12Indexes";
 
 export function parseNem12Row(row: string[], interval: IntervalType | null) {
   validateNem12Row(row);
@@ -37,41 +44,56 @@ export function parseNem12Row(row: string[], interval: IntervalType | null) {
       return parse500(row);
 
     case Nem12RecordTypes[900]:
-      return parse900();
+      return parse900(row);
 
     default:
       throw new Error(`Unsupported NEM12 record type: ${type}`);
   }
 }
 
+/**
+ * Maps a CSV row array to an object using a column index mapping.
+ *
+ * This utility converts positional CSV data into a structured object
+ * based on a mapping definition where each field corresponds to a
+ * column index in the row.
+ *
+ * It is useful for parsing structured formats such as NEM12 where
+ * records are defined by fixed column positions.
+ *
+ * @template T - The expected return type of the mapped object.
+ *
+ * @param row - The raw CSV row represented as an array of string values.
+ * @param mapping - An object where keys are field names and values are
+ * the column indexes in the CSV row.
+ *
+ * @returns An object containing values from the row mapped to their
+ * corresponding field names.
+ */
+function mapRow<T>(row: string[], mapping: Record<string, number>) {
+  const result: Record<string, unknown> = {};
+
+  for (const key in mapping) {
+    result[key] = row[mapping[key]];
+  }
+
+  return result as T;
+}
+
 function parse100(row: string[]): Nem12HeaderRecord {
-  const header: Nem12HeaderRecord = {
-    type: "100",
-    versionHeader: row[1],
-    dateTime: parseNemDateTime(row[2]),
-    fromParticipant: row[3],
-    toParticipant: row[4],
-  };
+  const header = mapRow<Nem12HeaderRecord>(row, NEM12_100_INDEX);
+  header.dateTime = parseNemDateTime(header.dateTime);
   return header;
 }
 
 function parse200(row: string[]): Nem12NmiDataDetails {
-  const nmiDataDetails: Nem12NmiDataDetails = {
-    type: "200",
-    nmi: row[1],
-    nmiConfiguration: row[2],
-    registerId: row[3],
-    nmiSuffix: row[4],
-    mdmDataStramIdentifier: row[5],
-    meterSerialNumber: row[6],
-    uom: row[7],
-    intervalLength: row[8] as IntervalType,
-    nextScheduledReadDate: parseNemDateTime(row[9]),
-  };
+  const nmiDataDetails = mapRow<Nem12NmiDataDetails>(row, NEM12_200_INDEX);
+  nmiDataDetails.nextScheduledReadDate = parseNemDateTime(
+    nmiDataDetails.nextScheduledReadDate,
+  );
   return nmiDataDetails;
 }
 
-// todo: find ways to refactor this
 function parse300(
   row: string[],
   interval: IntervalType | null,
@@ -86,17 +108,17 @@ function parse300(
   const totalIntervals = (24 * 60) / intervalMinutes;
 
   // validate correct number of interval data
-  // todo: fix this to check if the row consist of reason code or not. getTotalCellCountIn300 extra value could be 6 or 7
-  if (row.length !== getTotalCellCountIn300(totalIntervals)) {
-    throw new Error(
-      "Interval data count does not match interval length stated in NEM12",
-    );
-  }
-
   const qualityMethod = row[totalIntervals + 2] as QualityMethodType;
   const hasReasonCode =
     qualityMethod[0] !== QualityFlags.V &&
     totalIntervals + 3 === row.length - 4;
+
+  // Validation to check for total field length in 300 block
+  if (row.length !== getTotalCellCountIn300(totalIntervals, hasReasonCode)) {
+    throw new Error(
+      "Interval data count does not match interval length stated in NEM12",
+    );
+  }
 
   const intervalData: Nem12IntervalData = {
     type: "300",
@@ -109,37 +131,21 @@ function parse300(
     msatsLoadDateTime: parseNemDateTime(row[row.length - 1]),
   };
 
-  // todo: add validation here
-
   return intervalData;
 }
 
 function parse400(row: string[]): Nem12IntervalEvent {
-  const intervalEvent: Nem12IntervalEvent = {
-    type: "400",
-    startInterval: row[1],
-    endInterval: row[2],
-    qualityMethod: row[3],
-    reasonCode: row[4],
-    reasonDescription: row[5],
-  };
+  const intervalEvent = mapRow<Nem12IntervalEvent>(row, NEM12_400_INDEX);
   return intervalEvent;
 }
 
 function parse500(row: string[]): Nem12B2BDetails {
-  const b2bDetails: Nem12B2BDetails = {
-    type: "500",
-    transCode: row[1],
-    retServiceOrder: row[2],
-    readDateTime: parseNemDateTime(row[3]),
-    indexRead: row[4],
-  };
+  const b2bDetails = mapRow<Nem12B2BDetails>(row, NEM12_500_INDEX);
+  b2bDetails.readDateTime = parseNemDateTime(b2bDetails.readDateTime);
   return b2bDetails;
 }
 
-function parse900(): Nem12FooterRecord {
-  const footer: Nem12FooterRecord = {
-    type: "900",
-  };
+function parse900(row: string[]): Nem12FooterRecord {
+  const footer = mapRow<Nem12FooterRecord>(row, NEM12_900_INDEX);
   return footer;
 }
