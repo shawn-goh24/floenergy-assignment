@@ -13,6 +13,7 @@ import {
 import { processNem12File } from "@/services/processing";
 import { formatBytes } from "@/lib/bytesUtils";
 import type { ProcessedData } from "@/types";
+import { toast } from "sonner";
 
 interface UploadPanelProps {
   handleProcessedData: (processedData: ProcessedData) => void;
@@ -42,6 +43,7 @@ const UploadPanel = ({ handleProcessedData }: UploadPanelProps) => {
           console.error("error", err);
         } finally {
           setIsProcessing(false);
+          toast.success("Processing completed", { position: "top-center" });
         }
       };
       reader.readAsText(file); // Read file as text
