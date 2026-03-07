@@ -9,6 +9,7 @@ export type ProcessedData = {
   groupedNem12Records: GroupedNem12Record[];
   detectedErrors: DetectedErrorType[];
   sqlOutputArray: string[][];
+  fileName: string;
 };
 
 export type SummaryResultsType =

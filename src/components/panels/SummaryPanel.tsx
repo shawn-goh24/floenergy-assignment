@@ -6,6 +6,7 @@ import ResultCard from "@/components/ResultCard";
 import type { ProcessedData, SummaryResultsType } from "@/types";
 import { Tooltip, TooltipContent, TooltipTrigger } from "../ui/tooltip";
 import { useMemo } from "react";
+import { Badge } from "../ui/badge";
 
 interface SummaryPanelProps {
   processedData: ProcessedData | undefined;
@@ -37,7 +38,10 @@ const SummaryPanel = ({ processedData }: SummaryPanelProps) => {
   return (
     <Card className="h-full">
       <CardHeader>
-        <CardTitle>Summary</CardTitle>
+        <CardTitle className="flex items-center gap-3">
+          <p>Summary</p>
+          <Badge>{processedData?.fileName}</Badge>
+        </CardTitle>
       </CardHeader>
       <CardContent className="h-full">
         {summaryResults ? (

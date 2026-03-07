@@ -38,7 +38,7 @@ const UploadPanel = ({ handleProcessedData }: UploadPanelProps) => {
         try {
           setIsProcessing(true);
           const result = await processNem12File(file);
-          handleProcessedData(result);
+          handleProcessedData({ ...result, fileName: file.name });
         } catch (err) {
           console.error("error", err);
         } finally {
