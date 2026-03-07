@@ -14,7 +14,7 @@ export function generateSql(
   const sqlStatements: string[] = [];
 
   for (const value of data.intervalValues) {
-    sqlStatements.push(buildInsertStatement(nmi, currentTimestamp, value));
+    sqlStatements.push(buildSqlValues(nmi, currentTimestamp, value));
 
     currentTimestamp = add(currentTimestamp, {
       minutes: intervalMinutes,
@@ -22,6 +22,13 @@ export function generateSql(
   }
 
   return sqlStatements;
+}
+
+export const BASE_INSERT_STATEMENT =
+  "INSERT INTO meter_readings (nmi, timestamp, value, quality_flag) VALUES ";
+
+function buildSqlValues(nmi: string, datetime: Date, value: string) {
+  return `('${nmi}', '${datetime.toISOString()}', ${value})`;
 }
 
 function buildInsertStatement(nmi: string, datetime: Date, value: string) {
