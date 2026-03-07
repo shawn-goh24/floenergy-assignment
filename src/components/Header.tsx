@@ -2,7 +2,7 @@ import { Database } from "lucide-react";
 
 const Header = () => {
   return (
-    <div className="flex items-center justify-between h-17 px-6 bg-white">
+    <div className="flex items-center justify-between h-17 px-6 bg-white shrink-0">
       <div className="flex items-center gap-4">
         <div className="flex items-center w-fit gap-2">
           <div className="w-fit p-1.5 rounded-md bg-primary">
