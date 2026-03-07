@@ -46,6 +46,7 @@ const SummaryPanel = ({ processedData }: SummaryPanelProps) => {
       <CardContent className="h-full">
         {summaryResults ? (
           <div className="grid lg:grid-cols-2 lg:grid-rows-2 grid-cols-1 gap-4">
+            {/* Total NMIs */}
             <ResultCard
               title="Total NMIs"
               icon={() => (
@@ -56,6 +57,8 @@ const SummaryPanel = ({ processedData }: SummaryPanelProps) => {
                 {summaryResults.totalNmis}
               </p>
             </ResultCard>
+
+            {/* Total 300 Records Processed */}
             <ResultCard
               title="300 Records Processed"
               icon={() => <File size={iconSize} className={iconClassName} />}
@@ -64,6 +67,8 @@ const SummaryPanel = ({ processedData }: SummaryPanelProps) => {
                 {summaryResults.total300Records}
               </p>
             </ResultCard>
+
+            {/* Total INSERT Statements */}
             <ResultCard
               title="INSERT Statements"
               icon={() => (
@@ -74,6 +79,8 @@ const SummaryPanel = ({ processedData }: SummaryPanelProps) => {
                 {summaryResults.totalInserts}
               </p>
             </ResultCard>
+
+            {/* Total errors detected */}
             <ResultCard
               title="Errors Detected"
               icon={() => (

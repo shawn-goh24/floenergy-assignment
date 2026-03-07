@@ -1,6 +1,19 @@
 import type { GroupedNem12NmiDataDetails, Nem12IntervalData } from "@/types";
 import { add } from "date-fns";
 
+export const BASE_INSERT_STATEMENT =
+  "INSERT INTO meter_readings (nmi, timestamp, value, quality_flag) VALUES ";
+
+/**
+ * Generates an array of SQL value statements for a single NEM12 interval data record.
+ *
+ * @param current200 - The NMI data block (200 record) providing the meter identifier
+ *                     and the interval length in minutes for this data stream.
+ * @param data       - A single 300 record containing the interval date and its
+ *                     corresponding ordered list of consumption values.
+ * @returns          An array of SQL value strings, one per interval, ready to be
+ *                   inserted into a time-series table.
+ */
 export function generateSql(
   current200: GroupedNem12NmiDataDetails,
   data: Nem12IntervalData,
@@ -24,13 +37,6 @@ export function generateSql(
   return sqlStatements;
 }
 
-export const BASE_INSERT_STATEMENT =
-  "INSERT INTO meter_readings (nmi, timestamp, value, quality_flag) VALUES ";
-
 function buildSqlValues(nmi: string, datetime: Date, value: string) {
   return `('${nmi}', '${datetime.toISOString()}', ${value})`;
-}
-
-function buildInsertStatement(nmi: string, datetime: Date, value: string) {
-  return `INSERT INTO meter_readings (nmi, timestamp, value, quality_flag) VALUES ('${nmi}', '${datetime.toISOString()}', ${value});`;
 }

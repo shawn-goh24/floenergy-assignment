@@ -15,9 +15,26 @@ import type {
 } from "@/types";
 import { parseNem12Row } from "@/services/nem12/parsers/parseNem12Row";
 
+/**
+ * Parses a NEM12 file and generates SQL insert statements by streaming its rows one at a time.
+ *
+ * Rather than loading the entire file into memory, this uses PapaParse's `worker` + `step`
+ * streaming mode to process each CSV row incrementally. This is important for large NEM12
+ * files (which can contain thousands of interval records) to avoid blocking the main thread
+ * or exhausting memory.
+ *
+ * Processing is stateful — a shared `state` object is mutated across rows because NEM12 is
+ * a hierarchical format where earlier rows (e.g. 200 records) define context that applies
+ * to the data rows that follow (e.g. 300 records).
+ *
+ * @param file - The NEM12 `.csv` file selected by the user to be parsed.
+ * @returns    A promise that resolves with the fully processed SQL statements and any
+ *             validation errors once all rows have been consumed, or rejects if a
+ *             fatal parse error occurs.
+ */
 export const processNem12File = (file: File): Promise<ProcessedData> => {
   return new Promise((resolve, reject) => {
-    const state = createProcessingState();
+    const state = createProcessingState(file.name);
     let rowIndex = 1;
 
     Papa.parse<string[]>(file, {
@@ -45,8 +62,9 @@ type ProcessingState = {
   groupedNem12Records: GroupedNem12Record[];
   current200: GroupedNem12NmiDataDetails | null;
   sqlOutputArray: string[][];
+  fileName: string;
 };
-function createProcessingState(): ProcessingState {
+function createProcessingState(fileName: string): ProcessingState {
   return {
     intervals: null,
     nem12Records: [],
@@ -54,6 +72,7 @@ function createProcessingState(): ProcessingState {
     detectedErrors: [],
     sqlOutputArray: [],
     current200: null,
+    fileName,
   };
 }
 
@@ -142,5 +161,6 @@ function onCompletion(
     groupedNem12Records: state.groupedNem12Records,
     detectedErrors: state.detectedErrors,
     sqlOutputArray: state.sqlOutputArray,
+    fileName: state.fileName,
   });
 }
