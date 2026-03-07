@@ -28,27 +28,22 @@ const UploadPanel = ({ handleProcessedData }: UploadPanelProps) => {
     setFiles(acceptedFiles);
   }, []);
 
-  const handleProcessing = useCallback(() => {
+  const handleProcessing = useCallback(async () => {
     if (!files) return;
 
-    files.forEach((file) => {
-      const reader = new FileReader();
-      reader.onload = async () => {
-        // Parse the CSV data after the file is read
-        try {
-          setIsProcessing(true);
-          const result = await processNem12File(file);
-          handleProcessedData(result);
-        } catch (err) {
-          console.error("error", err);
-        } finally {
-          setIsProcessing(false);
-          toast.success("Processing completed", { position: "top-center" });
-          setFiles(undefined);
-        }
-      };
-      reader.readAsText(file); // Read file as text
-    });
+    try {
+      setIsProcessing(true);
+      for (const file of files) {
+        const result = await processNem12File(file);
+        handleProcessedData(result);
+      }
+    } catch (error) {
+      console.error("error", error);
+    } finally {
+      setIsProcessing(false);
+      toast.success("Processing completed", { position: "top-center" });
+      setFiles(undefined);
+    }
   }, [files, handleProcessedData]);
 
   const updateError = useCallback((uploadError: string) => {
