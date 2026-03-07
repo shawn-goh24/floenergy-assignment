@@ -14,7 +14,7 @@ function App() {
     undefined,
   );
 
-  const handleProcessedData = useCallback((data: ProcessedData) => {
+  const handleProcessedData = useCallback((data: ProcessedData | undefined) => {
     setProcessedData(data);
   }, []);
 

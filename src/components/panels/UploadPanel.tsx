@@ -16,7 +16,7 @@ import type { ProcessedData } from "@/types";
 import { toast } from "sonner";
 
 interface UploadPanelProps {
-  handleProcessedData: (processedData: ProcessedData) => void;
+  handleProcessedData: (processedData: ProcessedData | undefined) => void;
 }
 
 const UploadPanel = ({ handleProcessedData }: UploadPanelProps) => {
@@ -44,6 +44,7 @@ const UploadPanel = ({ handleProcessedData }: UploadPanelProps) => {
         } finally {
           setIsProcessing(false);
           toast.success("Processing completed", { position: "top-center" });
+          setFiles(undefined);
         }
       };
       reader.readAsText(file); // Read file as text
@@ -80,7 +81,7 @@ const UploadPanel = ({ handleProcessedData }: UploadPanelProps) => {
           </div>
         )}
       </CardContent>
-      <CardFooter className="">
+      <CardFooter>
         <Button
           type="button"
           className="hover:cursor-pointer w-full"

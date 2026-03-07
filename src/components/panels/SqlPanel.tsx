@@ -85,7 +85,7 @@ const SqlPanel = ({ sqlOutputArray }: SqlPanelProps) => {
       <CardContent className="flex h-full overflow-hidden flex-col gap-5">
         {sqlOutput.length ? (
           <>
-            <div className="flex gap-3">
+            <div className="flex gap-3 items-center">
               <Button
                 variant={"secondary"}
                 size={"sm"}

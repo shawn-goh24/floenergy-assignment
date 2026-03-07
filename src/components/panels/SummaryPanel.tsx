@@ -40,7 +40,7 @@ const SummaryPanel = ({ processedData }: SummaryPanelProps) => {
       <CardHeader>
         <CardTitle className="flex items-center gap-3">
           <p>Summary</p>
-          <Badge>{processedData?.fileName}</Badge>
+          {summaryResults && <Badge>{processedData?.fileName}</Badge>}
         </CardTitle>
       </CardHeader>
       <CardContent className="h-full">
