@@ -94,7 +94,7 @@ const SummaryPanel = ({ processedData }: SummaryPanelProps) => {
                     </TooltipTrigger>
                     <TooltipContent>
                       {processedData?.detectedErrors.map((error) => {
-                        return <p key={error.name}>{error.message}</p>;
+                        return <p key={error.rowErrorIndex}>{error.message}</p>;
                       })}
                     </TooltipContent>
                   </Tooltip>

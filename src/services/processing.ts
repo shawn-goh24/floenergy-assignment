@@ -2,6 +2,7 @@ import Papa from "papaparse";
 import { generateSql } from "./sql/sqlGenerator";
 
 import type {
+  DetectedErrorType,
   GroupedNem12NmiDataDetails,
   GroupedNem12Record,
   IntervalType,
@@ -17,13 +18,17 @@ import { parseNem12Row } from "@/services/nem12/parsers/parseNem12Row";
 export const processNem12File = (file: File): Promise<ProcessedData> => {
   return new Promise((resolve, reject) => {
     const state = createProcessingState();
+    let rowIndex = 1;
 
     Papa.parse<string[]>(file, {
       worker: true,
       header: false,
       dynamicTyping: false,
       skipEmptyLines: true,
-      step: (results) => handleRow(results.data, state), // this does the streaming and process line by line
+      step: (results) => {
+        handleRow(results.data, state, rowIndex);
+        rowIndex++;
+      }, // this does the streaming and process line by line
       complete: () => onCompletion(state, resolve),
       error: reject,
     });
@@ -36,7 +41,7 @@ export const processNem12File = (file: File): Promise<ProcessedData> => {
 type ProcessingState = {
   intervals: IntervalType | null;
   nem12Records: Nem12Record[];
-  detectedErrors: Error[];
+  detectedErrors: DetectedErrorType[];
   groupedNem12Records: GroupedNem12Record[];
   current200: GroupedNem12NmiDataDetails | null;
   sqlOutputArray: string[][];
@@ -52,7 +57,7 @@ function createProcessingState(): ProcessingState {
   };
 }
 
-function handleRow(data: string[], state: ProcessingState) {
+function handleRow(data: string[], state: ProcessingState, rowIndex: number) {
   try {
     const parsedData = parseNem12Row(data, state.intervals);
 
@@ -84,7 +89,10 @@ function handleRow(data: string[], state: ProcessingState) {
     }
   } catch (error) {
     if (error instanceof Error) {
-      state.detectedErrors.push(error);
+      const rowError = error as DetectedErrorType;
+      rowError.rowErrorIndex = rowIndex;
+      rowError.message = rowError.message + `@ line: ${rowIndex}`;
+      state.detectedErrors.push(error as DetectedErrorType);
     } else {
       console.error("Unknown error", error);
     }
