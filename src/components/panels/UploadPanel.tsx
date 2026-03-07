@@ -52,6 +52,7 @@ const UploadPanel = ({ handleProcessedData }: UploadPanelProps) => {
 
   const updateError = useCallback((uploadError: string) => {
     setError(uploadError);
+    setFiles(undefined);
   }, []);
 
   return (
