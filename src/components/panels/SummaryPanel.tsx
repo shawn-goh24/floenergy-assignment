@@ -3,17 +3,36 @@ import { BarChart, File, LineChart, TriangleAlert } from "lucide-react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import ResultCard from "@/components/ResultCard";
 
-import type { SummaryResultsType } from "@/types";
+import type { ProcessedData, SummaryResultsType } from "@/types";
 import { Tooltip, TooltipContent, TooltipTrigger } from "../ui/tooltip";
+import { useMemo } from "react";
 
 interface SummaryPanelProps {
-  results: SummaryResultsType;
-  errors: Error[] | undefined;
+  processedData: ProcessedData | undefined;
 }
 
-const SummaryPanel = ({ results, errors }: SummaryPanelProps) => {
+const SummaryPanel = ({ processedData }: SummaryPanelProps) => {
   const iconSize = 16;
   const iconClassName = "text-gray-500";
+
+  const summaryResults = useMemo<SummaryResultsType>(() => {
+    if (!processedData?.sqlOutputArray) return undefined;
+
+    const nmi200Records = processedData.groupedNem12Records.filter(
+      (r) => r.type === "200",
+    );
+    const total300Records = nmi200Records.reduce(
+      (acc, r) => acc + r.intervalData.length,
+      0,
+    );
+
+    return {
+      totalNmis: nmi200Records.length,
+      total300Records,
+      totalInserts: processedData.sqlOutputArray.flat().length,
+      totalErrors: processedData.detectedErrors.length,
+    };
+  }, [processedData]);
 
   return (
     <Card className="h-full">
@@ -21,7 +40,7 @@ const SummaryPanel = ({ results, errors }: SummaryPanelProps) => {
         <CardTitle>Summary</CardTitle>
       </CardHeader>
       <CardContent className="h-full">
-        {results ? (
+        {summaryResults ? (
           <div className="grid lg:grid-cols-2 lg:grid-rows-2 grid-cols-1 gap-4">
             <ResultCard
               title="Total NMIs"
@@ -29,14 +48,16 @@ const SummaryPanel = ({ results, errors }: SummaryPanelProps) => {
                 <LineChart size={iconSize} className={iconClassName} />
               )}
             >
-              <p className="text-2xl font-semibold">{results.totalNmis}</p>
+              <p className="text-2xl font-semibold">
+                {summaryResults.totalNmis}
+              </p>
             </ResultCard>
             <ResultCard
               title="300 Records Processed"
               icon={() => <File size={iconSize} className={iconClassName} />}
             >
               <p className="text-2xl font-semibold">
-                {results.total300Records}
+                {summaryResults.total300Records}
               </p>
             </ResultCard>
             <ResultCard
@@ -45,7 +66,9 @@ const SummaryPanel = ({ results, errors }: SummaryPanelProps) => {
                 <BarChart size={iconSize} className={iconClassName} />
               )}
             >
-              <p className="text-2xl font-semibold">{results.totalInserts}</p>
+              <p className="text-2xl font-semibold">
+                {summaryResults.totalInserts}
+              </p>
             </ResultCard>
             <ResultCard
               title="Errors Detected"
@@ -53,14 +76,16 @@ const SummaryPanel = ({ results, errors }: SummaryPanelProps) => {
                 <TriangleAlert size={iconSize} className={iconClassName} />
               )}
               cardClassnameOverride={
-                results.totalErrors
+                summaryResults.totalErrors
                   ? "bg-red-100 border-red-200 shadow-red-200"
                   : ""
               }
             >
               <div className="flex items-end justify-between">
-                <p className="text-2xl font-semibold">{results.totalErrors}</p>
-                {errors?.length ? (
+                <p className="text-2xl font-semibold">
+                  {summaryResults.totalErrors}
+                </p>
+                {processedData?.detectedErrors.length ? (
                   <Tooltip>
                     <TooltipTrigger asChild>
                       <p className="text-xs font-light text-gray-500: hover:cursor-pointer">
@@ -68,7 +93,7 @@ const SummaryPanel = ({ results, errors }: SummaryPanelProps) => {
                       </p>
                     </TooltipTrigger>
                     <TooltipContent>
-                      {errors.map((error) => {
+                      {processedData?.detectedErrors.map((error) => {
                         return <p key={error.name}>{error.message}</p>;
                       })}
                     </TooltipContent>

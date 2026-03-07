@@ -1,4 +1,4 @@
-import { useCallback, useMemo, useState } from "react";
+import { useCallback, useState } from "react";
 import { Toaster } from "sonner";
 
 import Header from "@/components/Header";
@@ -6,7 +6,7 @@ import SqlPanel from "@/components/panels/SqlPanel";
 import SummaryPanel from "@/components/panels/SummaryPanel";
 import UploadPanel from "@/components/panels/UploadPanel";
 
-import type { ProcessedData, SummaryResultsType } from "./types";
+import type { ProcessedData } from "./types";
 import { TooltipProvider } from "./components/ui/tooltip";
 
 function App() {
@@ -14,30 +14,11 @@ function App() {
     undefined,
   );
 
-  console.log(processedData);
-
-  const summaryResults = useMemo<SummaryResultsType>(() => {
-    if (!processedData?.sqlOutputArray) return undefined;
-
-    const nmi200Records = processedData.groupedNem12Records.filter(
-      (r) => r.type === "200",
-    );
-    const total300Records = nmi200Records.reduce(
-      (acc, r) => acc + r.intervalData.length,
-      0,
-    );
-
-    return {
-      totalNmis: nmi200Records.length,
-      total300Records,
-      totalInserts: processedData.sqlOutputArray.flat().length,
-      totalErrors: processedData.detectedErrors.length,
-    };
-  }, [processedData]);
-
   const handleProcessedData = useCallback((data: ProcessedData) => {
     setProcessedData(data);
   }, []);
+
+  console.log("processedData:", processedData);
 
   return (
     <TooltipProvider>
@@ -53,10 +34,7 @@ function App() {
 
               {/* Bottom left - Summary */}
               <div className="flex-1 min-h-0 overflow-hidden">
-                <SummaryPanel
-                  results={summaryResults}
-                  errors={processedData?.detectedErrors}
-                />
+                <SummaryPanel processedData={processedData} />
               </div>
             </div>
 
