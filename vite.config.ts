@@ -5,7 +5,6 @@ import react from "@vitejs/plugin-react-swc";
 
 // https://vite.dev/config/
 export default defineConfig({
-  base: "/floenergy-assessment/",
   plugins: [react(), tailwindcss()],
   resolve: {
     alias: {
