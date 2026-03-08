@@ -164,28 +164,6 @@ Shared TypeScript interfaces for base types, NEM12 record types, the processing 
 
 ---
 
-<!-- ## Design Decisions & Trade-offs
-
-**All processing runs in the browser.**
-There is no backend. The NEM12 spec is well-defined and files are typically small enough for client-side parsing to be instant. This keeps the project self-contained, removes infrastructure dependencies, and means no user data is transmitted anywhere.
-
-**Parse and validate are separate steps.**
-`parseNem12Row` and `validateNem12Row` are intentionally decoupled. Parsing only concerns itself with extracting typed data from a raw string array. Validation concerns itself with whether that data is spec-compliant. This makes each step independently testable and keeps the validators readable — they receive structured data, not raw strings.
-
-**Errors are collected, not thrown.**
-The pipeline accumulates all validation errors and surfaces them in the summary UI rather than stopping at the first bad record. This reflects real-world usage — a file with one bad 300 block shouldn't prevent the valid records from being processed.
-
-**Constants over magic numbers.**
-`nem12Indexes.ts` exists purely to name every field position from the spec. This makes parsers read like the spec itself (`row[NEM12_INDEXES.NMI]` vs `row[1]`) and means a spec change is a one-line edit in one file.
-
-**SQL generation is output-format agnostic by design.**
-`sqlGenerator.ts` receives clean, typed data — it has no knowledge of NEM12. This is intentional: the generator could be swapped for a JSON or CSV emitter without touching any parsing code.
-
-**Trade-off: in-memory only.**
-Because everything runs client-side with no persistence, large files (tens of thousands of rows) could cause noticeable UI lag. A streaming parser or Web Worker would address this at the cost of added complexity.
-
---- -->
-
 ## Testing
 
 Tests live in `/test` and use Vitest.
